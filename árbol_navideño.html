@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Árbol Navideño Interactivo</title>
+
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #0b1d26, #020b13);
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    cursor: crosshair;
+  }
+
+  /* 🎄 Árbol */
+  .tree {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -45%);
+  }
+
+  /* ⭐ Estrella */
+  .star {
+    text-align: center;
+    font-size: 50px;
+    margin-bottom: -10px;
+    animation: glow 1.5s infinite alternate;
+  }
+
+  @keyframes glow {
+    from {
+      transform: scale(1);
+      text-shadow: 0 0 10px gold;
+    }
+    to {
+      transform: scale(1.3);
+      text-shadow: 0 0 30px gold;
+    }
+  }
+
+  /* Capas del árbol */
+  .level {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    background: linear-gradient(to bottom, #2ecc71, #145a32);
+    border-radius: 0 0 50% 50%;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  }
+
+  .one { width: 220px; height: 140px; top: 30px; }
+  .two { width: 280px; height: 170px; top: 120px; }
+  .three { width: 340px; height: 200px; top: 230px; }
+
+  /* Tronco */
+  .trunk {
+    position: absolute;
+    top: 430px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 90px;
+    background: linear-gradient(#8b5a2b, #5a3a1a);
+    border-radius: 8px;
+  }
+
+  /* 💡 Luces */
+  .light {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: 0 0 15px;
+    transition: transform 0.3s;
+  }
+
+  .tree:hover .light {
+    transform: scale(1.6);
+  }
+
+  /* 🎁 Regalos */
+  .gift {
+    position: absolute;
+    font-size: 30px;
+    animation: bounce 1.4s infinite alternate;
+    pointer-events: none;
+  }
+
+  @keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-12px); }
+  }
+
+  /* ❄️ Nieve blanca */
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    color: white;
+    font-size: 14px;
+    opacity: 1;
+    text-shadow: 0 0 5px white;
+    animation: fall linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh); }
+  }
+
+  /* 🎆 Fuegos artificiales */
+  .firework {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: explode 1s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes explode {
+    from {
+      transform: scale(0);
+      opacity: 1;
+    }
+    to {
+      transform: translate(var(--x), var(--y)) scale(1.5);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="tree" id="tree">
+  <div class="star">⭐</div>
+
+  <div class="level one"></div>
+  <div class="level two"></div>
+  <div class="level three"></div>
+
+  <div class="trunk"></div>
+
+  <!-- 💡 Luces -->
+  <div class="light" style="top:90px; left:-40px;"></div>
+  <div class="light" style="top:130px; left:30px;"></div>
+  <div class="light" style="top:180px; left:-90px;"></div>
+  <div class="light" style="top:220px; left:70px;"></div>
+  <div class="light" style="top:260px; left:-20px;"></div>
+</div>
+
+<script>
+  /* 💡 Luces cambiantes */
+  const colors = ["red", "yellow", "cyan", "pink", "orange", "blue"];
+  const lights = document.querySelectorAll(".light");
+
+  setInterval(() => {
+    lights.forEach(light => {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      light.style.background = color;
+      light.style.boxShadow = `0 0 15px ${color}`;
+    });
+  }, 600);
+
+  /* ❄️ Nieve blanca */
+  function snow() {
+    const flake = document.createElement("div");
+    flake.className = "snowflake";
+    flake.textContent = "❄";
+    flake.style.left = Math.random() * window.innerWidth + "px";
+    flake.style.animationDuration = Math.random() * 3 + 3 + "s";
+    flake.style.fontSize = Math.random() * 10 + 10 + "px";
+    document.body.appendChild(flake);
+
+    setTimeout(() => flake.remove(), 6000);
+  }
+  setInterval(snow, 200);
+
+  /* 🎁 Regalos */
+  document.getElementById("tree").addEventListener("click", e => {
+    const gift = document.createElement("div");
+    gift.className = "gift";
+    gift.textContent = "🎁";
+    gift.style.left = e.pageX + "px";
+    gift.style.top = e.pageY + "px";
+    document.body.appendChild(gift);
+
+    setTimeout(() => gift.remove(), 4000);
+    e.stopPropagation();
+  });
+
+  /* 🎆 Fuegos artificiales */
+  document.body.addEventListener("click", e => {
+    for (let i = 0; i < 25; i++) {
+      const fw = document.createElement("div");
+      fw.className = "firework";
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      fw.style.background = color;
+      fw.style.left = e.pageX + "px";
+      fw.style.top = e.pageY + "px";
+      fw.style.setProperty("--x", `${Math.random() * 200 - 100}px`);
+      fw.style.setProperty("--y", `${Math.random() * 200 - 100}px`);
+      document.body.appendChild(fw);
+
+      setTimeout(() => fw.remove(), 1000);
+    }
+  });
+</script>
+
+</body>
+</html>
